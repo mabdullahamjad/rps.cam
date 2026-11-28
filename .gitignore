@@ -1,5 +1,0 @@
-# Git ignore for local dev server artefacts
-__pycache__/
-*.pyc
-.DS_Store
-Thumbs.db
