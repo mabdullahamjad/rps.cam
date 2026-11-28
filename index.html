@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Rock Paper Scissors played with your hand and a webcam.">
+  <meta name="theme-color" content="#14161f">
+  <title>rps.cam</title>
+  <link rel="icon" id="favicon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="top-strip">
+    <div class="top-left">
+      <span class="logo">rps.cam</span>
+    </div>
+    <div class="top-mid" id="round-label">Round 1 / First to 3</div>
+    <div class="top-right">
+      <button id="btn-help" class="btn-sm">How to play</button>
+    </div>
+  </header>
+
+  <main class="arena">
+
+    <!-- Player card (webcam) -->
+    <section class="card card-you" id="card-you">
+      <div class="card-head head-you">
+        <span class="card-name">You</span>
+        <div class="score-tag tag-you">
+          <span id="you-score">0</span>
+          <span id="you-stars">☆☆☆</span>
+        </div>
+      </div>
+
+      <div class="card-body" id="cam-body">
+        <video id="video" autoplay playsinline muted></video>
+        <canvas id="debug-canvas"></canvas>
+
+        <div id="cam-overlay">
+          <div class="spinner"></div>
+          <span id="cam-msg-text">Starting camera...</span>
+        </div>
+
+        <div id="locked-overlay">
+          <img id="locked-img" src="" alt="">
+          <span id="locked-name"></span>
+        </div>
+      </div>
+
+      <div class="card-foot foot-you">
+        <span id="detected-label">Detected: none</span>
+      </div>
+    </section>
+
+    <!-- Center column: result and controls -->
+    <section class="spine">
+      <div class="vs">VS</div>
+
+      <div class="result-box" id="result-box">
+        <div class="result-title" id="result-title">Ready</div>
+        <div class="result-sub" id="result-sub">Show a move to the camera</div>
+      </div>
+
+      <div class="spine-btns">
+        <button id="btn-lock" class="btn-action btn-gold">Lock in</button>
+        <button id="btn-next" class="btn-action btn-gold" hidden>Next round</button>
+        <button id="btn-replay" class="btn-action btn-cyan" hidden>Play again</button>
+      </div>
+    </section>
+
+    <!-- CPU card -->
+    <section class="card card-cpu" id="card-cpu">
+      <div class="card-head head-cpu">
+        <span class="card-name">CPU</span>
+        <div class="score-tag tag-cpu">
+          <span id="cpu-score">0</span>
+          <span id="cpu-stars">☆☆☆</span>
+        </div>
+      </div>
+
+      <div class="card-body cpu-body">
+        <div class="cpu-flip" id="cpu-flip">
+          <img id="cpu-img" src="assets/mystery.png" alt="CPU move"
+               onerror="this.hidden=true;document.getElementById('cpu-emoji').hidden=false">
+          <span id="cpu-emoji" hidden>?</span>
+          <span class="cpu-move-name" id="cpu-move-name">???</span>
+        </div>
+      </div>
+
+      <div class="card-foot foot-cpu" id="cpu-status">Waiting...</div>
+    </section>
+
+  </main>
+
+  <footer class="bottom-strip">
+    <span class="strip-hint" id="hint-text">Press Space or click Lock in</span>
+    <div class="strip-options">
+      <label class="debug-label">
+        <input type="checkbox" id="smart-toggle"> Smart CPU
+      </label>
+      <label class="debug-label">
+        <input type="checkbox" id="debug-toggle"> Debug
+      </label>
+    </div>
+  </footer>
+
+  <div id="debug-panel">
+    <div>FPS <span id="d-fps">-</span></div>
+    <div>RAW <span id="d-raw">-</span></div>
+    <div>OUT <span id="d-out">-</span></div>
+    <div>CONF <span id="d-conf">-</span></div>
+  </div>
+
+  <dialog id="help-dialog">
+    <div class="dlg-wrap">
+      <div class="dlg-head">
+        <h2>How to play</h2>
+        <button id="btn-close-dlg" class="btn-sm" aria-label="Close">Close</button>
+      </div>
+      <div class="dlg-body">
+        <p>Hold your hand clearly in front of the camera:</p>
+        <ul>
+          <li><strong>Rock:</strong> closed fist</li>
+          <li><strong>Paper:</strong> open palm</li>
+          <li><strong>Scissors:</strong> two fingers up</li>
+        </ul>
+        <p>Check the <strong>Detected</strong> label, then press
+           <strong>Space</strong> (or <strong>Lock in</strong>) to confirm.</p>
+        <p>First to 3 wins takes the match. Use a plain background and good
+           lighting for best results.</p>
+      </div>
+      <div class="dlg-foot">
+        <button id="btn-dismiss-dlg" class="btn-action btn-gold">Got it</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
