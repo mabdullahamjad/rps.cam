@@ -64,45 +64,47 @@
 
       <div class="spine-btns">
         <button id="btn-lock" class="btn-action btn-gold">Lock in</button>
-        <button id="btn-next" class="btn-action btn-gold" hidden>Next round</button>
+        <button id="btn-next" class="btn-action btn-gold" hidden>Skip</button>
         <button id="btn-replay" class="btn-action btn-cyan" hidden>Play again</button>
       </div>
     </section>
 
-    <!-- CPU card -->
-    <section class="card card-cpu" id="card-cpu">
-      <div class="card-head head-cpu">
-        <span class="card-name">CPU</span>
-        <div class="score-tag tag-cpu">
-          <span id="cpu-score">0</span>
-          <span id="cpu-stars">☆☆☆</span>
+    <div class="cpu-col">
+      <!-- CPU card -->
+      <section class="card card-cpu" id="card-cpu">
+        <div class="card-head head-cpu">
+          <span class="card-name">CPU</span>
+          <div class="score-tag tag-cpu">
+            <span id="cpu-score">0</span>
+            <span id="cpu-stars">☆☆☆</span>
+          </div>
         </div>
-      </div>
 
-      <div class="card-body cpu-body">
-        <div class="cpu-flip" id="cpu-flip">
-          <img id="cpu-img" src="assets/mystery.png" alt="CPU move"
-               onerror="this.hidden=true;document.getElementById('cpu-emoji').hidden=false">
-          <span id="cpu-emoji" hidden>?</span>
-          <span class="cpu-move-name" id="cpu-move-name">???</span>
+        <div class="card-body cpu-body">
+          <div class="cpu-flip" id="cpu-flip">
+            <img id="cpu-img" src="assets/mystery.png" alt="CPU move"
+                 onerror="this.hidden=true;document.getElementById('cpu-emoji').hidden=false">
+            <span id="cpu-emoji" hidden>?</span>
+            <span class="cpu-move-name" id="cpu-move-name">???</span>
+          </div>
         </div>
-      </div>
 
-      <div class="card-foot foot-cpu" id="cpu-status">Waiting...</div>
-    </section>
+        <div class="card-foot foot-cpu" id="cpu-status">Waiting...</div>
+      </section>
+
+      <label class="smart-option" title="The CPU guesses your most common move from earlier rounds">
+        <input type="checkbox" id="smart-toggle" autocomplete="off">
+        Smart CPU (learns your habits)
+      </label>
+    </div>
 
   </main>
 
   <footer class="bottom-strip">
     <span class="strip-hint" id="hint-text">Press Space or click Lock in</span>
-    <div class="strip-options">
-      <label class="debug-label">
-        <input type="checkbox" id="smart-toggle"> Smart CPU
-      </label>
-      <label class="debug-label">
-        <input type="checkbox" id="debug-toggle"> Debug
-      </label>
-    </div>
+    <label class="debug-label">
+      <input type="checkbox" id="debug-toggle" autocomplete="off"> Debug
+    </label>
   </footer>
 
   <div id="debug-panel">

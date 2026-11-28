@@ -309,7 +309,25 @@ button { font-family: inherit; cursor: pointer; border: none; }
   flex-wrap: wrap;
 }
 
-.strip-options { display: flex; align-items: center; gap: 16px; }
+.cpu-col {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cpu-col .card { flex: none; }
+
+.smart-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: .85rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+.smart-option input { accent-color: var(--accent); cursor: pointer; }
 
 .strip-hint { font-size: .85rem; color: var(--muted); }
 
@@ -413,6 +431,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .7); }
     gap: 10px;
   }
   .spine-btns { width: 100%; }
+  .cpu-col { flex: none; width: 100%; max-width: 480px; }
   .top-strip, .bottom-strip { justify-content: center; }
 }
 
