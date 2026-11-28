@@ -31,16 +31,6 @@ A plain background and good lighting give the best detection.
 
 Hand tracking uses [MediaPipe Gesture Recognizer](https://ai.google.dev/edge/mediapipe/solutions/vision/gesture_recognizer). When the model isn't confident, the game falls back to checking finger angles from the hand landmarks, which also works from the back of the hand. A sign has to stay the same for 5 frames in a row before it counts, so the label doesn't flicker.
 
-## Run locally
-
-The camera only works over `http://localhost` or `https`, so open the folder with a local server instead of double-clicking `index.html`:
-
-```bash
-python -m http.server 8000
-```
-
-Then open http://localhost:8000.
-
 ## Project structure
 
 ```
@@ -56,8 +46,11 @@ rps.cam/
     └── favicon.png
 ```
 
-The images are 500 x 500 px transparent PNGs, except the favicon (64 x 64). To use your own art, replace the files and keep the same names. If `mystery.png` is missing, the CPU card falls back to a plain question mark.
-
 ## Deploying
 
-The site is hosted with GitHub Pages: **Settings >
+The site is hosted with GitHub Pages: **Settings > Pages > Deploy from a branch > main / (root)**.
+
+## Built with
+
+- HTML, CSS, and JavaScript (ES modules), no frameworks
+- [MediaPipe Tasks Vision](https://www.npmjs.com/package/@mediapipe/tasks-vision) 0.10.14, loaded from jsDelivr
