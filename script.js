@@ -14,6 +14,9 @@ const TARGET_WINS = 3;      // round wins needed to take the match
 const WASM_CDN = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
 const MODEL_URL = "https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task";
 
+const SMART_CHANCE = 0.7;   // how often Smart CPU uses its prediction (otherwise random)
+const SMART_MIN_ROUNDS = 2; // rounds of history needed before it starts predicting
+
 const MOVES = ["Rock", "Paper", "Scissors"];
 const BEATS = { Rock: "Scissors", Scissors: "Paper", Paper: "Rock" };
 const REASONS = {
@@ -75,6 +78,7 @@ const btnReplay = $("btn-replay");
 const btnHelp = $("btn-help");
 const helpDialog = $("help-dialog");
 const debugToggle = $("debug-toggle");
+const smartToggle = $("smart-toggle");
 const debugPanel = $("debug-panel");
 
 const dFps = $("d-fps");
@@ -89,6 +93,8 @@ let camReady = false;
 let lastTime = -1;
 let confirmed = "None";   // the sign currently shown to the player
 const history = [];       // recent raw detections, used for smoothing
+
+const playerCounts = { Rock: 0, Paper: 0, Scissors: 0 };  // what the player has locked in so far
 
 let playerScore = 0;
 let cpuScore = 0;
@@ -313,6 +319,23 @@ function setPhase(p) {
   }
 }
 
+// CPU move selection
+function randomMove() {
+  return MOVES[Math.floor(Math.random() * MOVES.length)];
+}
+
+// Smart CPU: guess the player's most frequent past move and play what beats it.
+// It only uses moves from earlier rounds, never the current one.
+function pickCpuMove() {
+  if (!smartToggle.checked) return randomMove();
+
+  const played = MOVES.reduce((sum, m) => sum + playerCounts[m], 0);
+  if (played < SMART_MIN_ROUNDS || Math.random() > SMART_CHANCE) return randomMove();
+
+  const likely = MOVES.reduce((a, b) => (playerCounts[b] > playerCounts[a] ? b : a));
+  return MOVES.find(m => BEATS[m] === likely);
+}
+
 // Round flow
 function lockIn() {
   if (phase !== "PLAY") return;
@@ -326,7 +349,8 @@ function lockIn() {
   }
 
   const playerMove = confirmed;
-  const cpuMove = MOVES[Math.floor(Math.random() * MOVES.length)];
+  const cpuMove = pickCpuMove();
+  playerCounts[playerMove]++;
 
   lockedImg.src = IMG[playerMove];
   lockedName.textContent = playerMove;

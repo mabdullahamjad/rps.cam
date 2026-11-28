@@ -309,6 +309,8 @@ button { font-family: inherit; cursor: pointer; border: none; }
   flex-wrap: wrap;
 }
 
+.strip-options { display: flex; align-items: center; gap: 16px; }
+
 .strip-hint { font-size: .85rem; color: var(--muted); }
 
 .debug-label {
