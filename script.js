@@ -14,8 +14,14 @@ const TARGET_WINS = 3;      // round wins needed to take the match
 const WASM_CDN = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
 const MODEL_URL = "https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task";
 
+const AUTO_LOCK_SECONDS = 3; // hold a sign this long to lock it in (0 turns auto lock off)
+const NEXT_ROUND_DELAY = 3; // seconds before the next round starts on its own
 const SMART_CHANCE = 0.7;   // how often Smart CPU uses its prediction (otherwise random)
 const SMART_MIN_ROUNDS = 2; // rounds of history needed before it starts predicting
+
+const HINT_PLAY = AUTO_LOCK_SECONDS > 0
+  ? `Hold a sign for ${AUTO_LOCK_SECONDS} seconds, or press Space`
+  : "Press Space or click Lock in";
 
 const MOVES = ["Rock", "Paper", "Scissors"];
 const BEATS = { Rock: "Scissors", Scissors: "Paper", Paper: "Rock" };
@@ -47,6 +53,8 @@ const FAVICONS = {
 const $ = id => document.getElementById(id);
 
 const videoEl = $("video");
+const camBody = $("cam-body");
+const handTimer = $("hand-timer");
 const debugCanvas = $("debug-canvas");
 const camOverlay = $("cam-overlay");
 const lockedOverlay = $("locked-overlay");
@@ -100,6 +108,9 @@ let playerScore = 0;
 let cpuScore = 0;
 let round = 1;
 let phase = "INIT";       // INIT | PLAY | DONE_ROUND | DONE_MATCH
+let nextTimer = null;     // interval for the automatic next-round countdown
+let autoTimer = null;     // interval for the auto lock-in countdown
+let autoSign = null;      // the sign the auto lock-in countdown is running for
 
 let fpsCount = 0;
 let fpsLast = performance.now();
@@ -244,8 +255,13 @@ function loop() {
 
   if (stable && raw !== confirmed) {
     confirmed = raw;
-    if (phase === "PLAY") updateDetectedUI(confirmed);
+    if (phase === "PLAY") {
+      updateDetectedUI(confirmed);
+      syncAutoLock();
+    }
   }
+
+  if (autoSign && lm) positionHandTimer(lm);
 
   if (debugToggle.checked) {
     if (dRaw) dRaw.textContent = `${mpCat} -> ${raw}`;
@@ -298,6 +314,8 @@ function updateBoard() {
 }
 
 function setPhase(p) {
+  clearInterval(nextTimer);
+  stopAutoLock();
   phase = p;
   btnLock.hidden = p !== "PLAY";
   btnNext.hidden = p !== "DONE_ROUND";
@@ -310,13 +328,84 @@ function setPhase(p) {
     resultBox.className = "result-box";
     resultTitle.textContent = "Ready";
     resultSub.textContent = "Show a move to the camera";
-    hintText.textContent = "Press Space or click Lock in";
+    hintText.textContent = HINT_PLAY;
     updateDetectedUI(confirmed);
+    syncAutoLock();
   } else if (p === "DONE_ROUND") {
-    hintText.textContent = "Press Space or click Next round";
+    startNextRoundCountdown();
   } else if (p === "DONE_MATCH") {
     hintText.textContent = "Press Space to play again";
   }
+}
+
+// Auto lock-in: once a sign is detected, count down and lock it in.
+// Changing or dropping the sign restarts or cancels the countdown.
+function stopAutoLock() {
+  clearInterval(autoTimer);
+  autoTimer = null;
+  autoSign = null;
+  handTimer.hidden = true;
+}
+
+// Put the countdown badge just above the hand. The video is mirrored and
+// cropped to fill the card, so convert landmark coordinates to screen position.
+function positionHandTimer(lm) {
+  const w = camBody.clientWidth;
+  const h = camBody.clientHeight;
+  const vw = videoEl.videoWidth;
+  const vh = videoEl.videoHeight;
+  if (!w || !h || !vw || !vh) return;
+
+  const scale = Math.max(w / vw, h / vh);
+  const drawnW = vw * scale;
+  const drawnH = vh * scale;
+  const offsetX = (w - drawnW) / 2;
+  const offsetY = (h - drawnH) / 2;
+
+  let minX = 1, maxX = 0, minY = 1;
+  for (const p of lm) {
+    minX = Math.min(minX, p.x);
+    maxX = Math.max(maxX, p.x);
+    minY = Math.min(minY, p.y);
+  }
+
+  const x = offsetX + (1 - (minX + maxX) / 2) * drawnW;
+  const y = offsetY + minY * drawnH;
+  const half = handTimer.offsetWidth / 2;
+  const height = handTimer.offsetHeight;
+
+  handTimer.style.left = `${Math.min(Math.max(x, half), w - half)}px`;
+  handTimer.style.top = `${Math.min(Math.max(y - 6, height + 4), h - 4)}px`;
+}
+
+function syncAutoLock() {
+  if (AUTO_LOCK_SECONDS <= 0 || phase !== "PLAY") return;
+
+  if (!MOVES.includes(confirmed)) {
+    if (autoSign) {
+      stopAutoLock();
+      resultTitle.textContent = "Ready";
+      resultSub.textContent = "Show a move to the camera";
+    }
+    return;
+  }
+  if (autoSign === confirmed) return;
+
+  stopAutoLock();
+  autoSign = confirmed;
+  let left = AUTO_LOCK_SECONDS;
+  const show = () => {
+    handTimer.textContent = left;
+    handTimer.hidden = false;
+    resultTitle.textContent = "Hold it";
+    resultSub.textContent = `Locking in ${autoSign}`;
+  };
+  show();
+  autoTimer = setInterval(() => {
+    left--;
+    if (left <= 0) lockIn();
+    else show();
+  }, 1000);
 }
 
 // CPU move selection
@@ -339,11 +428,12 @@ function pickCpuMove() {
 // Round flow
 function lockIn() {
   if (phase !== "PLAY") return;
+  stopAutoLock();
 
   if (!MOVES.includes(confirmed)) {
     hintText.textContent = "No sign detected. Show rock, paper, or scissors.";
     setTimeout(() => {
-      if (phase === "PLAY") hintText.textContent = "Press Space or click Lock in";
+      if (phase === "PLAY") hintText.textContent = HINT_PLAY;
     }, 1800);
     return;
   }
@@ -407,6 +497,17 @@ function settle(playerMove, cpuMove) {
     roundLabel.textContent = `Round ${round} / First to ${TARGET_WINS}`;
     setPhase("DONE_ROUND");
   }
+}
+
+function startNextRoundCountdown() {
+  let left = NEXT_ROUND_DELAY;
+  const show = () => { hintText.textContent = `Next round in ${left}... (Space to skip)`; };
+  show();
+  nextTimer = setInterval(() => {
+    left--;
+    if (left <= 0) nextRound();
+    else show();
+  }, 1000);
 }
 
 function nextRound() {

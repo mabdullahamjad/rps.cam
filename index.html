@@ -36,6 +36,7 @@
       <div class="card-body" id="cam-body">
         <video id="video" autoplay playsinline muted></video>
         <canvas id="debug-canvas"></canvas>
+        <div id="hand-timer" hidden></div>
 
         <div id="cam-overlay">
           <div class="spinner"></div>
@@ -101,7 +102,7 @@
   </main>
 
   <footer class="bottom-strip">
-    <span class="strip-hint" id="hint-text">Press Space or click Lock in</span>
+    <span class="strip-hint" id="hint-text">Hold a sign for 3 seconds, or press Space</span>
     <label class="debug-label">
       <input type="checkbox" id="debug-toggle" autocomplete="off"> Debug
     </label>
@@ -127,8 +128,9 @@
           <li><strong>Paper:</strong> open palm</li>
           <li><strong>Scissors:</strong> two fingers up</li>
         </ul>
-        <p>Check the <strong>Detected</strong> label, then press
-           <strong>Space</strong> (or <strong>Lock in</strong>) to confirm.</p>
+        <p>Check the <strong>Detected</strong> label, then hold the sign for
+           3 seconds and it locks in by itself. To lock in right away, press
+           <strong>Space</strong> (or <strong>Lock in</strong>).</p>
         <p>First to 3 wins takes the match. Use a plain background and good
            lighting for best results.</p>
       </div>
