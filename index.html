@@ -4,16 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Rock Paper Scissors played with your hand and a webcam.">
-  <meta name="theme-color" content="#14161f">
+  <meta name="theme-color" content="#07100c">
   <title>rps.cam</title>
-  <link rel="icon" id="favicon" type="image/png" href="assets/favicon.png">
+  <link rel="icon" id="favicon" type="image/png" href="assets/rock.png">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="crt.css">
 </head>
 <body>
 
   <header class="top-strip">
     <div class="top-left">
-      <span class="logo">rps.cam</span>
+      <span class="logo"><span class="status-dot"></span> CAMERA / ARCADE</span>
     </div>
     <div class="top-mid" id="round-label">Round 1 / First to 3</div>
     <div class="top-right">
@@ -21,12 +22,16 @@
     </div>
   </header>
 
-  <main class="arena">
+  <section class="intro" aria-labelledby="game-title">
+    <h1 id="game-title"><img src="assets/wordmark.svg" alt="RPS.CAM" width="790" height="140"></h1>
+    <div class="intro-caption"><p>Your hand. Your move.</p><span>ROCK / PAPER / SCISSORS</span></div>
+  </section>
+  <main class="arena" aria-label="Rock paper scissors arena">
 
     <!-- Player card (webcam) -->
     <section class="card card-you" id="card-you">
       <div class="card-head head-you">
-        <span class="card-name">You</span>
+        <span class="card-name"><span class="status-dot"></span> You <small>/ CAMERA</small></span>
         <div class="score-tag tag-you">
           <span id="you-score">0</span>
           <span id="you-stars">☆☆☆</span>
@@ -58,13 +63,13 @@
     <section class="spine">
       <div class="vs">VS</div>
 
-      <div class="result-box" id="result-box">
+      <div class="result-box" id="result-box" role="status" aria-live="polite">
         <div class="result-title" id="result-title">Ready</div>
         <div class="result-sub" id="result-sub">Show a move to the camera</div>
       </div>
 
       <div class="spine-btns">
-        <button id="btn-lock" class="btn-action btn-gold">Lock in</button>
+        <button id="btn-lock" class="btn-action btn-gold" disabled>Lock in</button>
         <button id="btn-next" class="btn-action btn-gold" hidden>Skip</button>
         <button id="btn-replay" class="btn-action btn-cyan" hidden>Play again</button>
       </div>
@@ -74,7 +79,7 @@
       <!-- CPU card -->
       <section class="card card-cpu" id="card-cpu">
         <div class="card-head head-cpu">
-          <span class="card-name">CPU</span>
+          <span class="card-name">CPU <small>/ OPPONENT</small></span>
           <div class="score-tag tag-cpu">
             <span id="cpu-score">0</span>
             <span id="cpu-stars">☆☆☆</span>
@@ -95,19 +100,25 @@
 
       <label class="smart-option" title="The CPU guesses your most common move from earlier rounds">
         <input type="checkbox" id="smart-toggle" autocomplete="off">
-        Smart CPU (learns your habits)
+        Smart CPU <span class="option-note">/ learns your habits</span>
       </label>
     </div>
 
   </main>
 
+  <div class="move-guide" aria-label="Hand gesture guide">
+    <span><img src="assets/rock.png" alt="">Rock <small>Closed fist</small></span>
+    <span><img src="assets/paper.png" alt="">Paper <small>Open palm</small></span>
+    <span><img src="assets/scissors.png" alt="">Scissors <small>Two fingers</small></span>
+  </div>
   <footer class="bottom-strip">
     <span class="strip-hint" id="hint-text">Hold a sign for 3 seconds, or press Space</span>
     <label class="debug-label">
-      <input type="checkbox" id="debug-toggle" autocomplete="off"> Debug
+      <input type="checkbox" id="debug-toggle" autocomplete="off"> Hand tracking
     </label>
   </footer>
 
+  <p class="privacy-note">Camera stays on your device. Just you against the machine.</p>
   <div id="debug-panel">
     <div>FPS <span id="d-fps">-</span></div>
     <div>RAW <span id="d-raw">-</span></div>

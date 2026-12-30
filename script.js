@@ -2,11 +2,7 @@
 // Hand detection uses MediaPipe's Gesture Recognizer, with a landmark-based
 // fallback for when the model's label isn't confident (e.g. back of hand).
 
-import {
-  GestureRecognizer,
-  FilesetResolver,
-  DrawingUtils,
-} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+let GestureRecognizer, FilesetResolver, DrawingUtils;
 
 // Config
 const CONFIRM_FRAMES = 5;   // frames a sign must stay stable before it counts
@@ -46,7 +42,7 @@ const FAVICONS = {
   Rock: "assets/rock.png",
   Paper: "assets/paper.png",
   Scissors: "assets/scissors.png",
-  None: "assets/favicon.png",
+  None: "assets/rock.png",
 };
 
 // DOM
@@ -154,6 +150,7 @@ function resolve(mpCategory, mpScore, lm) {
 async function boot() {
   showOverlay("Loading hand model...");
   try {
+    ({ GestureRecognizer, FilesetResolver, DrawingUtils } = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14"));
     const vision = await FilesetResolver.forVisionTasks(WASM_CDN);
     recognizer = await GestureRecognizer.createFromOptions(vision, {
       baseOptions: { modelAssetPath: MODEL_URL, delegate: "GPU" },
@@ -317,6 +314,7 @@ function setPhase(p) {
   clearInterval(nextTimer);
   stopAutoLock();
   phase = p;
+  btnLock.disabled = p !== "PLAY";
   btnLock.hidden = p !== "PLAY";
   btnNext.hidden = p !== "DONE_ROUND";
   btnReplay.hidden = p !== "DONE_MATCH";
@@ -438,6 +436,8 @@ function lockIn() {
     return;
   }
 
+  phase = "REVEAL";
+  btnLock.disabled = true;
   const playerMove = confirmed;
   const cpuMove = pickCpuMove();
   playerCounts[playerMove]++;
@@ -529,8 +529,8 @@ btnNext.addEventListener("click", nextRound);
 btnReplay.addEventListener("click", playAgain);
 
 window.addEventListener("keydown", e => {
-  if (e.code !== "Space") return;
-  if (["INPUT", "TEXTAREA"].includes(e.target.tagName)) return;
+  if (e.code !== "Space" || helpDialog.open) return;
+  if (["INPUT", "TEXTAREA", "BUTTON", "A", "SELECT"].includes(e.target.tagName)) return;
   e.preventDefault();
   if (phase === "PLAY") lockIn();
   else if (phase === "DONE_ROUND") nextRound();
