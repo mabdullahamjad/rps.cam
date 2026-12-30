@@ -1,4 +1,11 @@
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/2e8ff0fd-44f2-4baf-9c9e-682726fc4cd8" alt="RPS.CAM" width="50%" />
+</p>
+<div align="center">
+   
 # rps.cam
+
+</div>
 
 Rock Paper Scissors in the browser, played with your hand and a webcam. Show a sign to the camera, lock it in, and play against the computer. First to 3 round wins takes the match.
 
